@@ -6,6 +6,8 @@ import com.example.report.domain.model.Person;
 import com.example.report.domain.spi.ReportPersistencePort;
 import java.util.ArrayList;
 import java.util.List;
+
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 public class ReportUseCase implements ReportServicePort {
@@ -46,5 +48,11 @@ public class ReportUseCase implements ReportServicePort {
                 })
                 .flatMap(reportPersistencePort::save)
                 .then();
+    }
+
+    @Override
+    public Flux<BootcampReport> getMostPopularBootcamps() {
+        return reportPersistencePort.findMaxPersonsCounter()
+                .flatMapMany(reportPersistencePort::findAllByPersonsCounter);
     }
 }

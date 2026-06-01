@@ -2,6 +2,7 @@ package com.example.report.infrastructure.entrypoints.handler;
 
 import com.example.report.domain.api.ReportServicePort;
 import com.example.report.infrastructure.entrypoints.dto.BootcampReportRequestDTO;
+import com.example.report.infrastructure.entrypoints.dto.BootcampReportResponseDTO;
 import com.example.report.infrastructure.entrypoints.dto.EnrollmentRequestDTO;
 import com.example.report.infrastructure.entrypoints.dto.MessageResponseDTO;
 import com.example.report.infrastructure.entrypoints.mapper.ReportDtoMapper;
@@ -45,5 +46,12 @@ public class ReportHandler {
                         .contentType(MediaType.APPLICATION_JSON)
                         .bodyValue(new MessageResponseDTO("Enrollment processed successfully")))
                 .doOnSuccess(response -> log.info("Massive enrollment process completed successfully"));
+    }
+
+    public Mono<ServerResponse> getMostPopularBootcamps(ServerRequest request) {
+        return ServerResponse.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(reportServicePort.getMostPopularBootcamps()
+                        .map(reportDtoMapper::toResponse), BootcampReportResponseDTO.class);
     }
 }

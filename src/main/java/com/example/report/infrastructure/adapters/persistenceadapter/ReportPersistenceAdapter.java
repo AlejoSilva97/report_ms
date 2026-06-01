@@ -2,6 +2,7 @@ package com.example.report.infrastructure.adapters.persistenceadapter;
 
 import com.example.report.domain.model.BootcampReport;
 import com.example.report.domain.spi.ReportPersistencePort;
+import com.example.report.infrastructure.adapters.persistenceadapter.entity.ReportEntity;
 import com.example.report.infrastructure.adapters.persistenceadapter.mapper.ReportEntityMapper;
 import com.example.report.infrastructure.adapters.persistenceadapter.repository.ReportRepository;
 import lombok.AllArgsConstructor;
@@ -27,6 +28,18 @@ public class ReportPersistenceAdapter implements ReportPersistencePort {
     @Override
     public Flux<BootcampReport> findAllByIds(List<Long> bootcampIds) {
         return reportRepository.findByIdBootcampIn(bootcampIds)
+                .map(reportEntityMapper::toModel);
+    }
+
+    @Override
+    public Mono<Integer> findMaxPersonsCounter() {
+        return reportRepository.findFirstByOrderByPersonsCounterDesc()
+                .map(ReportEntity::getPersonsCounter);
+    }
+
+    @Override
+    public Flux<BootcampReport> findAllByPersonsCounter(Integer personsCounter) {
+        return reportRepository.findByPersonsCounter(personsCounter)
                 .map(reportEntityMapper::toModel);
     }
 }

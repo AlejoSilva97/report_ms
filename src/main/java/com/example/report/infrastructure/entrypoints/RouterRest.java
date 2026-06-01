@@ -19,8 +19,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.reactive.function.server.RouterFunction;
 import org.springframework.web.reactive.function.server.ServerResponse;
 
-import static org.springframework.web.reactive.function.server.RequestPredicates.POST;
-import static org.springframework.web.reactive.function.server.RequestPredicates.accept;
+import static org.springframework.web.reactive.function.server.RequestPredicates.*;
 import static org.springframework.web.reactive.function.server.RouterFunctions.route;
 
 @Configuration
@@ -79,6 +78,27 @@ public class RouterRest {
                                     @ApiResponse(responseCode = "400", description = "Payload inválido")
                             }
                     )
+            ),
+            @RouterOperation(
+                    path = "/reports/most-popular",
+                    method = RequestMethod.GET,
+                    beanClass = ReportHandler.class,
+                    beanMethod = "getMostPopularBootcamps",
+                    operation = @Operation(
+                            summary = "Obtener los bootcamps más populares",
+                            description = "Retorna el o los bootcamps con la mayor cantidad de personas inscritas. Soporta empates.",
+                            operationId = "getMostPopularBootcamps",
+                            responses = {
+                                    @ApiResponse(
+                                            responseCode = "200",
+                                            description = "Operación exitosa",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                                    schema = @Schema(implementation = BootcampReportResponseDTO.class)
+                                            )
+                                    )
+                            }
+                    )
             )
     })
     public RouterFunction<ServerResponse> routerFunction(ReportHandler reportHandler) {
@@ -88,6 +108,9 @@ public class RouterRest {
         ).andRoute(
                 POST("/reports/enroll").and(accept(MediaType.APPLICATION_JSON)),
                 reportHandler::enrollPerson
+        ).andRoute(
+                GET("/reports"),
+                reportHandler::getMostPopularBootcamps
         );
     }
 }
