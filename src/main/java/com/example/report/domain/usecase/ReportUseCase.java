@@ -26,10 +26,14 @@ public class ReportUseCase implements ReportServicePort {
     @Override
     public Mono<Void> enrollPersonInBootcamps(Person person, List<Long> bootcampIds) {
         return reportPersistencePort.findAllByIds(bootcampIds)
-                .filter(report -> report.persons().stream()
-                        .noneMatch(p -> p.identification().equals(person.identification())))
+                .filter(report -> {
+                    List<Person> currentPersons = report.persons() != null ? report.persons() : List.of();
+                    return currentPersons.stream()
+                            .noneMatch(p -> p.identification().equals(person.identification()));
+                })
                 .map(report -> {
-                    List<Person> updatedPersons = new ArrayList<>(report.persons());
+                    List<Person> currentPersons = report.persons() != null ? report.persons() : List.of();
+                    List<Person> updatedPersons = new ArrayList<>(currentPersons);
                     updatedPersons.add(person);
 
                     return new BootcampReport(
@@ -41,7 +45,7 @@ public class ReportUseCase implements ReportServicePort {
                             report.duration(),
                             report.capacitiesCounter(),
                             report.techsCounter(),
-                            report.personsCounter() + 1,
+                            updatedPersons.size(),
                             report.capacities(),
                             updatedPersons
                     );
